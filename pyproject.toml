@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crypto-backtester"
+version = "0.1.0"
+description = "Simulation de portefeuilles de cryptomonnaies à partir d’un dictionnaire de paramètres"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["pandas>=2.2", "matplotlib>=3.8", "pycoingecko>=3.2", "python-binance>=1.0.38", "requests>=2.31"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "responses>=0.25"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
