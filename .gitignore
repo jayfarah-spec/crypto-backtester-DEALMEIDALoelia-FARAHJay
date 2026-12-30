@@ -1,0 +1,25 @@
+# Environnements virtuels
+venv/
+.venv/
+
+# Fichiers créés par Python et par l’installation
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Cache des tests
+.pytest_cache/
+
+# Secrets et réglages locaux
+.env
+
+# La commande python -m crypto_backtester recrée les résultats.
+# On garde les données publiques pour reproduire les résultats.
+output/
+
+# Fichiers propres à l’éditeur et au système
+.idea/
+.vscode/
+.DS_Store
