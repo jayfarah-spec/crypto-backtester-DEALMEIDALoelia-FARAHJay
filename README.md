@@ -1,10 +1,10 @@
 # Crypto-backtester
 
-**Loélia De Almeida et Jay Farah** · M2 Ingénierie économique et financière · Université Paris Dauphine
+**Loélia De Almeida et Jay Farah** · M2 Ingénierie économique et financière 
 
-Le projet simule des portefeuilles de cryptomonnaies cotées en USDT sur Binance. Toutes les stratégies sont acheteuses et intégralement investies. Un seul appel, `run_backtest(params)`, reçoit un dictionnaire et renvoie un objet `BacktestResult`.
+Le projet simule des portefeuilles de cryptomonnaies cotées en USDT sur Binance. Toutes les stratégies sont acheteuses et intégralement investies. La fonction `run_backtest(params)` reçoit un dictionnaire de paramètres et renvoie un objet `BacktestResult`.
 
-L’indice de marché, les indices thématiques et les stratégies quantitatives partagent le même moteur. On peut les combiner. Par exemple, `DEFI_MOMENTUM` part de la catégorie DeFi de CoinGecko, sélectionne les 20 plus fortes capitalisations éligibles, retient les 5 meilleurs rendements sur 90 jours et investit 20 % sur chacun.
+Le même moteur permet de construire des indices de marché, des indices thématiques et des stratégies quantitatives. Par exemple, `DEFI_MOMENTUM` sélectionne les 20 plus fortes capitalisations éligibles du thème DeFi de CoinGecko. Parmi elles, il retient les cinq actifs dont le rendement sur 90 jours est le plus élevé et attribue à chacun 20 % du portefeuille.
 
 ## Installation et reproduction
 
@@ -34,9 +34,9 @@ result.to_csv("output/momentum")
 
 ## Résultats
 
-Les dix simulations utilisent une base 100, un rebalancement mensuel, un historique minimal de 90 jours, un taux sans risque nul et des frais de 0,1 % du montant négocié à l’achat comme à la vente. Les mesures de volatilité et de Sharpe sont annualisées sur 365 jours. Le drawdown maximal indique la perte relative maximale depuis un sommet.
+Les dix simulations utilisent une base 100, un rééquilibrage mensuel, un historique minimal de 90 jours, un taux sans risque nul et des frais de 0,1 % du montant négocié à l’achat comme à la vente. Les mesures de volatilité et de Sharpe sont annualisées sur 365 jours. Le drawdown maximal indique la perte relative maximale depuis un sommet.
 
-Les poids sont calculés la veille de chaque ordre. **Les quatre simulations thématiques sont rétrospectives.** Le seul relevé de composition disponible date du 28 décembre 2026. La mention « thème fixe » sur les graphiques signale cette limite. La colonne `universe` de `comparison.csv` distingue les listes explicites (`fixed`), les thèmes fixes (`snapshot`) et les compositions datées (`historical`).
+Les poids cibles sont calculés la veille de chaque ordre. **Les quatre simulations thématiques sont rétrospectives.** La mention « thème fixe » sur les graphiques signale que la composition du thème a été relevée après la période étudiée.
 
 ### Du 1er janvier 2024 au 27 décembre 2026
 
@@ -50,7 +50,7 @@ Les poids sont calculés la veille de chaque ordre. **Les quatre simulations th�
 
 ![Portefeuilles en base 100 sur la période 2024–2026](docs/track_records_2024-01-01_2026-12-27.png)
 
-**Que rapporte la sélection des actifs ?** Sur le même univers, le momentum perd 4,3 points de plus que la référence équipondérée. Les moyennes mobiles font mieux que cette référence de 7,9 points. La composition de Layer 1 diffère. On ne peut donc pas attribuer l’écart à la seule pondération inverse de la volatilité.
+**Effet de la sélection des actifs.** Sur le même univers, le momentum fait 4,3 points de moins que la référence équipondérée et la stratégie de moyennes mobiles fait 7,9 points de mieux. La stratégie Layer 1 se distingue aussi par son univers et son signal de sélection. Sa performance ne permet donc pas d’isoler l’effet de la pondération inverse de la volatilité.
 
 La référence équipondérée compte **24 candidats**. Elle investit sur les **22** éligibles au 1er janvier 2024. POL porte ce nombre à **23** au 1er janvier 2025 et GRAM à **24** au 1er octobre 2026. Leurs premières clôtures dans le fichier sont respectivement le 13 septembre 2024 et le 2 juillet 2026. Le moteur attend 90 jours complets et la prochaine date de décision.
 
@@ -66,15 +66,15 @@ La référence équipondérée compte **24 candidats**. Elle investit sur les **
 
 ![Portefeuilles en base 100 sur la période 2026](docs/track_records_2026-01-01_2026-12-27.png)
 
-**Poids cibles et poids effectifs.** Dans l’indice de marché, la cible d’ETH est de 30 % le 1er juillet. Les quantités restent fixes et le poids effectif monte à 33,08 % le 28 juillet. Le 1er août, le rebalancement le ramène à 30 %. Un plafond vérifié à chaque décision laisse donc subsister un risque de concentration entre les dates de décision.
+**Poids cibles et poids effectifs.** Dans l’indice de marché, la cible d’ETH est de 30 % le 1er juillet. Les quantités restent fixes et le poids effectif monte à 33,08 % le 28 juillet. Le 1er août, le rééquilibrage le ramène à 30 %. Le plafond s’applique aux poids cibles. Entre deux rééquilibrages, les variations des cours peuvent concentrer le portefeuille.
 
 **Effet d’une chute individuelle.** Le 21 juillet 2026, DEXE perd 82,5 %. La veille, son poids vaut 13,2 % dans l’indice DeFi équipondéré et 27,3 % dans DeFi momentum. Les deux portefeuilles perdent respectivement 7,9 % et 22,4 % ce jour-là. Le second retient cinq actifs, le premier dix. Leur écart mêle donc sélection et concentration.
 
-L’indice IA affiche la perte totale la plus faible du groupe et la volatilité la plus élevée. Les poids cibles cumulés de NEAR et ICP s’étendent de 35,50 % à 45,67 %. Leurs poids effectifs cumulés vont de 30,42 % à 56,34 %. Ces deux actifs illustrent aussi le caractère large du classement thématique.
+L’indice IA affiche la perte totale la plus faible du groupe et la volatilité la plus élevée. À eux seuls, NEAR et ICP représentent entre 35,50 % et 45,67 % des poids cibles. Leur poids effectif cumulé atteint 56,34 % au plus haut et 30,42 % au plus bas.
 
 ### Sensibilité du momentum
 
-La commande `python sensitivity.py` recalcule les résultats suivants sur la période 2024–2026. La première grille garde le rebalancement mensuel et 90 jours d’historique minimal pour comparer les signaux sur un même univers éligible.
+La commande `python sensitivity.py` recalcule les résultats suivants sur la période 2024–2026. La première grille garde le rééquilibrage mensuel et 90 jours d’historique minimal pour comparer les signaux sur un même univers éligible.
 
 | Fenêtre de calcul | 3 actifs | 5 actifs | 10 actifs |
 |---|---:|---:|---:|
@@ -89,13 +89,13 @@ La commande `python sensitivity.py` recalcule les résultats suivants sur la pé
 | Mensuelle | **−57,6 %** | −56,4 % | −53,3 % |
 | Trimestrielle | −8,6 % | −7,1 % | −53,5 % |
 
-La fréquence quotidienne coûte environ 7,8 points de rendement au momentum contre 1,2 point pour la fréquence mensuelle. Le résultat trimestriel dépend fortement d’une période précise. **Entre les clôtures du 1er octobre et du 31 décembre 2024**, le portefeuille trimestriel gagne 128,4 % et le mensuel 41,4 %. Sur ces mêmes bornes, les prix de XLM et XRP sont multipliés respectivement par 3,54 et 3,49. La stratégie mensuelle vend ces deux actifs le 1er novembre et les reprend le 1er décembre.
+Sur l’ensemble de la période, les frais réduisent le rendement du momentum d’environ 7,8 points avec un rééquilibrage quotidien et de 1,2 point avec un rééquilibrage mensuel. Le résultat trimestriel dépend fortement d’une période précise. **Entre les clôtures du 1er octobre et du 31 décembre 2024**, le portefeuille trimestriel gagne 128,4 % et le mensuel 41,4 %. Sur ces mêmes bornes, les prix de XLM et XRP sont multipliés respectivement par 3,54 et 3,49. La stratégie mensuelle vend ces deux actifs le 1er novembre et les reprend le 1er décembre.
 
 Si l’on retire cette séquence de rendements en divisant le facteur de croissance total par celui de la sous-période, les performances restantes atteignent −60,0 % et −70,0 % respectivement. Ce calcul décompose le résultat observé. Il ne simule pas de nouvelles décisions. Choisir la fréquence trimestrielle sur la seule base de ce classement exposerait au surapprentissage. La configuration de référence reste mensuelle, avec 90 jours et cinq actifs.
 
 ## Configurer une simulation
 
-Le moteur lit les entrées de `src/crypto_backtester/scenarios.py`. On peut aussi l’appeler depuis tout autre script. L’exemple ci-dessous combine un thème, deux filtres successifs, une pondération et un plafond.
+La commande `python -m crypto_backtester` lance les scénarios définis dans `src/crypto_backtester/scenarios.py`. Pour tester une variante, on peut aussi passer directement un dictionnaire à `run_backtest`. L’exemple suivant reprend la sélection de `DEFI_MOMENTUM` et pondère les actifs selon l’inverse de leur volatilité sur 60 jours, avec un plafond de 25 % par actif.
 
 ```python
 from crypto_backtester import run_backtest
@@ -147,7 +147,7 @@ print(result.exclusions.query("reason == 'missing_market_cap'"))
 | Pondération | `equal`, `market_cap`, `inverse_volatility` avec `lookback` ≥ 2 |
 | Contrainte | `max_weight` avec un plafond `max_weight` strictement positif et inférieur ou égal à 1 |
 
-La meilleure note est la plus élevée. Le momentum calcule le rendement sur la fenêtre. La faible volatilité prend l’opposé de l’écart-type des rendements. Le signal de tendance divise la moyenne mobile courte par la longue et soustrait 1. Les égalités sont départagées par ordre alphabétique du symbole. Si moins de N actifs sont éligibles, tous sont retenus. Une sélection vide lève une exception.
+Chaque filtre retient les `top_n` actifs dont le score est le plus élevé. Le momentum calcule le rendement sur la fenêtre. La faible volatilité prend l’opposé de l’écart-type des rendements. Le signal de tendance divise la moyenne mobile courte par la longue et soustrait 1. Les égalités sont départagées par ordre alphabétique du symbole. Si le nombre d’actifs éligibles est inférieur à `top_n`, le filtre les conserve tous. Une sélection vide lève une exception.
 
 ### Trois familles avec le même point d’entrée
 
@@ -167,12 +167,16 @@ ai_equal = {
 print(run_backtest(ai_equal))
 ```
 
-La commande globale crée un fichier `comparison.csv` et un graphique par couple de dates identiques. Les courbes sont ramenées en base 100 pour le graphique. Chaque appel à `result.to_csv(dossier)` écrit cinq fichiers.
+### Fichiers de sortie
+
+La commande `python -m crypto_backtester` crée `output/comparison.csv` et un graphique en base 100 par période. La colonne `universe` distingue les listes explicites (`fixed`), les thèmes fixes (`snapshot`) et les compositions datées (`historical`).
+
+Pour chaque scénario, `result.to_csv(dossier)` écrit cinq fichiers.
 
 | Fichier | Contenu |
 |---|---|
 | `track_record.csv` | Valeur quotidienne, en base 100 par défaut |
-| `target_weights.csv` | Poids cibles à chaque rebalancement |
+| `target_weights.csv` | Poids cibles à chaque rééquilibrage |
 | `effective_weights.csv` | Poids réellement détenus après les éventuels ordres de chaque jour |
 | `metrics.csv` | Les cinq indicateurs en décimales, avec le Sharpe sans unité |
 | `exclusions.csv` | Date du signal (veille de l’ordre), symbole et motif de chaque exclusion avant les filtres |
@@ -189,7 +193,7 @@ Les CSV fournis correspondent à la collecte du 28 décembre 2026. Le panel couv
 | CoinGecko | `/coins/markets` avec `category`, intersection avec les paires Binance via `coin_id` | `themes.csv` |
 | CoinGecko | `/coins/{id}/market_chart`, série historique `market_caps` en USD | `market_caps.csv` |
 
-**Indice de marché 2026.** Les 24 candidats correspondent aux 24 plus grandes capitalisations du panel CoinGecko fourni au 31 décembre 2025. Un test recalcule ce classement et vérifie les identifiants. La liste reste fixe. À chaque rebalancement, le moteur reclasse les actifs éligibles selon les capitalisations de la veille, retient les dix premiers, pondère au prorata et plafonne chaque poids à 30 %. Il s’agit d’un indice sur cet échantillon de 222 actifs. Il ne couvre pas toutes les cotations mondiales.
+**Indice de marché 2026.** Au 31 décembre 2025, les 24 plus grandes capitalisations du panel CoinGecko forment l’univers de départ. Un test recalcule ce classement et vérifie les identifiants. La liste reste fixe. À chaque rééquilibrage, le moteur reclasse les actifs éligibles selon les capitalisations de la veille, retient les dix premiers, pondère au prorata et plafonne chaque poids à 30 %. Un actif extérieur à cette liste de 24 candidats ne peut donc pas entrer dans l’indice en cours d’année.
 
 **Étude quantitative 2024.** La fenêtre de capitalisation gratuite ne couvre pas 2024. La liste initiale s’appuie sur le [classement archivé du 1er janvier 2024](https://coinmarketcap.com/historical/20240101/), hors stablecoins et sous réserve de la correspondance avec Binance. Cette liste explicite figure dans le dictionnaire. Elle sert de périmètre commun aux trois stratégies comparées. Le classement est daté du premier jour d’exécution, après le premier signal. Cette sélection est donc rétrospective. La liste a aussi été adaptée aux symboles encore disponibles dans la collecte. Aucune valeur de capitalisation externe n’entre dans les signaux ni dans les poids. Le contrôle des symboles utilise le fichier CoinGecko `coins.csv`. Les prix et calculs de cette étude proviennent de Binance.
 
@@ -200,7 +204,7 @@ Les CSV fournis correspondent à la collecte du 28 décembre 2026. Le panel couv
 Chaque ligne de `themes.csv` contient `date,theme,ticker`. Une date représente le jour de disponibilité du relevé en temps universel. Chaque relevé doit lister **tous** les membres du thème à cette date, y compris les actifs qui disparaîtront plus tard. Il faut conserver leurs prix jusqu’à la vente et leurs anciens identifiants dans `coins.csv` si ce fichier est fourni.
 
 - Par défaut, `{"theme": "layer-1"}` utilise la dernière composition disponible à la date du signal. Si le premier relevé est trop récent, le moteur lève `MissingDataError`. Il ne reprend jamais une composition future dans ce mode.
-- Dans les quatre exemples fournis, `"membership": "snapshot"` autorise explicitement l’étude rétrospective du groupe observé le 28 décembre 2026. Cela permet de comparer des règles sur les mêmes actifs, avec un biais de survivance possible. Aucun historique de catégories n’a été inventé.
+- Dans les quatre exemples fournis, `"membership": "snapshot"` autorise explicitement l’étude rétrospective du groupe observé le 28 décembre 2026. Cela permet de comparer des règles sur les mêmes actifs, avec un biais de survivance possible. Les anciens membres sortis du thème peuvent être absents de l’échantillon.
 
 Pour constituer une archive, importer `ApiDataSource` depuis `crypto_backtester.market_data` et appeler `ApiDataSource("output/api_data").load_theme_tickers("layer-1")` à chaque date de collecte. Un nouveau relevé du même jour remplace le précédent. Les autres dates sont conservées. Chaque nouvelle collecte de thèmes actualise aussi les paires Binance tout en conservant les anciens identifiants. Les modes API et CSV lisent ces relevés locaux pour les simulations historiques. Une collecte du jour ne renseigne pas les dates passées.
 
@@ -208,7 +212,7 @@ Pour constituer une archive, importer `ApiDataSource` depuis `crypto_backtester.
 
 Pour une nouvelle collecte, remplacer la valeur de la clé `data` par `{"name": "api", "folder": "output/api_data"}`. Pour relire les mêmes observations, remplacer `api` par `csv` en gardant ce dossier. Le script `python download_data.py` sert à compléter le jeu d’exemple. Une nouvelle collecte à une autre date ne permet pas de retrouver toutes les observations anciennes de CoinGecko. Conserver les CSV fournis pour reproduire les résultats.
 
-La source utilise les points d’accès publics sans clé. Elle espace les requêtes CoinGecko de 13 secondes. En cas de limitation HTTP 429, `@retry` attend 60 secondes et limite le nombre total de tentatives à trois. Les autres erreurs API et les réponses mal formées lèvent `ApiError`. Une colonne téléchargée est enregistrée avant de passer à la suivante. En cas de mise à jour partielle, seule une observation déjà sauvegardée pour **le même symbole à la même date** peut compléter une case vide. La tranche renvoyée et celle du cache fusionné concordent. Un nouveau dossier isole une collecte indépendante.
+La source utilise les points d’accès publics sans clé. Elle espace les requêtes CoinGecko de 13 secondes. En cas de limitation HTTP 429, `@retry` attend 60 secondes et limite le nombre total de tentatives à trois. Les autres erreurs API et les réponses mal formées lèvent `ApiError`. Une colonne téléchargée est enregistrée avant de passer à la suivante. En cas de mise à jour partielle, seule une observation déjà sauvegardée pour **le même symbole à la même date** peut compléter une case vide. Pour isoler une nouvelle collecte, choisir un dossier vide.
 
 Si Binance ne renvoie aucun cours, le programme vérifie la première date de cotation. Si elle est postérieure à la période demandée, il enregistre cette date dans `listings.csv` et garde les cours absents. Une série vide pour un actif déjà coté provoque une erreur. La relecture des CSV applique la même distinction.
 
@@ -221,12 +225,12 @@ Si Binance ne renvoie aucun cours, le programme vérifie la première date de co
 
 ## Choix de modélisation financière
 
-1. **Chronologie.** Les ordres sont exécutés à la clôture du premier jour du test, puis au début de chaque période civile, le lundi pour une semaine. Pour un ordre exécuté le jour J, les prix, les capitalisations et les signaux sont arrêtés à J−1. Le moteur charge donc un jour de plus avant le début du test. Pour acheter le 1er janvier avec 90 jours d’historique, il faut 91 clôtures se terminant le 31 décembre. Les anciennes positions bénéficient de la variation de J−1 à J. Les nouvelles positions ne commencent à produire un rendement qu’entre J et J+1. Les ordres sont simulés en poids cibles, au cours de clôture de J.
+1. **Chronologie.** Le premier ordre est exécuté à la clôture du premier jour du test. Les suivants sont exécutés à la clôture du premier jour de chaque période civile, par exemple le lundi pour un rééquilibrage hebdomadaire. Seules les données disponibles à la clôture de J−1 entrent dans le calcul des poids cibles de J. Pour un ordre le 1er janvier avec 90 jours d’historique, il faut donc 91 clôtures se terminant le 31 décembre. Les anciennes positions portent le rendement de J−1 à J, puis les nouvelles celui de J à J+1.
 2. **Poids.** La pondération inverse de la volatilité normalise les inverses des écarts-types journaliers. Une volatilité nulle rend cette pondération impossible. Le plafond redistribue les excédents au prorata des autres poids, autant de fois que nécessaire. Si le nombre d’actifs multiplié par le plafond est inférieur à 1, `ConstraintError` signale l’impossibilité. Les poids sont contrôlés après la pondération et après chaque contrainte.
-3. **Quantités.** Entre deux transactions, les quantités restent fixes et les poids évoluent avec les prix. Les quantités sont fractionnaires. Avec un capital de 100 et des achats en unités entières, une position en bitcoin serait souvent arrondie à zéro. Un poids de 30 % au rebalancement n’implique donc pas 30 % chaque jour.
+3. **Quantités.** Entre deux transactions, les quantités restent fixes et les poids évoluent avec les prix. Les quantités sont fractionnaires. Avec un capital de 100 et des achats en unités entières, une position en bitcoin serait souvent arrondie à zéro.
 4. **Frais.** Le montant échangé est la somme des écarts absolus entre valeurs cibles avant frais et valeurs détenues. Les frais réduisent le capital investi. On conserve la base initiale avant le premier achat. Son coût apparaît dans le premier rendement. Ensuite, chaque point de clôture est net des frais du jour, y compris si le dernier jour est une date de transaction. Il n’y a pas de liquidation forcée.
 
-Un exemple à deux actifs illustre la convention. À parts égales, 100 investis avec 1 % de frais laissent 99. Si A double et B reste stable, la valeur avant la remise à 50/50 est 148,50. Rééquilibrer échange 49,50 et coûte 0,495. La valeur de clôture est donc **148,005**. Ce cas est testé dans `tests/test_invariants.py`.
+Un exemple à deux actifs illustre la convention. À parts égales, 100 investis avec 1 % de frais laissent 99. Si A double et B reste stable, la valeur avant la remise à 50/50 est 148,50. Pour revenir à parts égales, le portefeuille vend 24,75 de A et achète 24,75 de B avant frais. Les frais sur les 49,50 échangés s’élèvent à 0,495. La valeur de clôture est donc **148,005**. Ce cas est testé dans `tests/test_invariants.py`.
 
 ### Indicateurs
 
@@ -244,9 +248,26 @@ Pour `n` rendements journaliers et `n + 1` valeurs de portefeuille, avec 365 jou
 
 Le rendement composé décrit la croissance du capital sur toute la période. Le Sharpe rapporte la moyenne arithmétique des excès de rendement journaliers à leur volatilité. La fréquence du numérateur et celle du dénominateur sont ainsi cohérentes. Le taux journalier est constant, donc le soustraire ne modifie pas l’écart-type. Une volatilité nulle donne un Sharpe indéfini (`NaN`). Une moyenne journalière positive peut coexister avec une perte cumulée, comme pour les moyennes mobiles.
 
+## Architecture et choix de conception
+
+Les quatre sous-packages de `src/crypto_backtester/` séparent les étapes d’une simulation.
+
+- **`market_data/`** charge et vérifie les données. `ApiDataSource` et `CsvDataSource` implémentent la même interface `DataSource`. Le moteur peut donc utiliser les deux sources sans changer sa logique de calcul.
+- **`strategy/`** applique les filtres dans l’ordre, calcule les poids cibles, puis applique les contraintes et vérifie les poids obtenus. Cette séparation permet, par exemple, de comparer deux pondérations sur une même sélection d’actifs.
+- **`backtest/`** organise les rééquilibrages. La classe `Portfolio` suit les quantités détenues et la valeur du portefeuille. `BacktestResult` regroupe les résultats et les exporte en CSV.
+- **`analytics/`** calcule les indicateurs et trace les courbes. Toutes les stratégies sont ainsi évaluées avec les mêmes formules.
+
+### Ajouter une stratégie
+
+Pour combiner les règles existantes, il suffit de modifier le dictionnaire de configuration. Pour introduire une règle inédite, on crée une classe qui hérite de `Signal`, `Weighting` ou `Constraint`, puis on l’enregistre avec le décorateur `@register`. Le moteur peut alors utiliser cette règle sans modification.
+
+### Tests
+
+Les tests regroupés dans `tests/` vérifient les calculs financiers, la sélection des actifs, les contraintes de poids et le traitement des données manquantes. Ils contrôlent aussi que modifier des cours futurs ne change pas les décisions passées.
+
 ## Limites d’interprétation
 
-- Le mode historique évite de choisir les membres d’un thème à partir d’une liste future. Sa fiabilité dépend des archives. Avec un seul relevé tardif, on ne peut pas retrouver les anciens membres sortis ou radiés. Les résultats des quatre exemples thématiques sont donc conditionnels à la composition observée fin 2026.
-- Les listes explicites de candidats restent fixes. Une nouvelle grande capitalisation hors liste ne peut pas entrer dans l’indice de marché. L’admissibilité dépend aussi des dates de cotation sous le symbole conservé.
+- Les performances dépendent des univers retenus. Les comparaisons entre stratégies sont plus faciles à interpréter quand elles portent sur les mêmes actifs et les mêmes dates.
+
 - Le modèle assimile l’USDT au dollar. Il ignore le spread, le glissement de prix, les contraintes de taille et les différences de liquidité. Le taux de frais est une hypothèse uniforme.
 - L’investissement reste à 100 % même si tous les signaux sont défavorables. Les périodes étudiées sont courtes. Ces résultats ne suffisent pas à établir la supériorité durable d’une stratégie.
